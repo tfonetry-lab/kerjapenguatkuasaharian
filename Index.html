@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Rekod Aktiviti Harian</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --navy: #0f2d52;
+    --navy-light: #1a3f6f;
+    --gold: #c8972a;
+    --gold-light: #e8b84b;
+    --cream: #f7f4ef;
+    --white: #ffffff;
+    --text: #1c1c1e;
+    --text-muted: #6b7280;
+    --border: #e0d9d0;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --shadow: 0 4px 24px rgba(15,45,82,0.10);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ────────────────────────────────── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #2a5298 100%);
+    padding: 20px;
+  }
+
+  .login-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .login-logo .emblem {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 16px rgba(15,45,82,0.3);
+  }
+
+  .login-logo .emblem svg { width: 36px; height: 36px; }
+
+  .login-logo h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+
+  .login-logo p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .form-select, .form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 16px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+  .form-select:focus, .form-input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(15,45,82,0.10);
+    background: var(--white);
+  }
+
+  .password-wrap { position: relative; }
+  .password-wrap .form-input { margin-bottom: 0; }
+  .password-wrap .toggle-pw {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; color: var(--text-muted);
+    padding: 4px;
+  }
+
+  .pw-field-wrap { margin-bottom: 16px; }
+
+  #pw-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(15,45,82,0.30); }
+  .btn-primary:active { transform: none; }
+
+  .error-msg {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: var(--danger);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  /* ── MAIN APP ─────────────────────────────── */
+  #app { display: none; min-height: 100vh; }
+
+  .topbar {
+    background: linear-gradient(90deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: var(--white);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+  .topbar-logo {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .topbar-logo svg { width: 20px; height: 20px; }
+
+  .topbar h2 { font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
+  .topbar h2 span { display: block; font-size: 0.72rem; font-weight: 400; opacity: 0.75; }
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .user-badge {
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .user-badge .dot {
+    width: 7px; height: 7px;
+    background: var(--gold-light);
+    border-radius: 50%;
+  }
+
+  .btn-logout {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: var(--white);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-logout:hover { background: rgba(255,255,255,0.22); }
+
+  .main-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* ── TABS ─────────────────────────────────── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  .tab-btn.active {
+    background: var(--navy);
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(15,45,82,0.2);
+  }
+
+  .tab-btn svg { width: 15px; height: 15px; }
+
+  /* ── CARD ─────────────────────────────────── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title svg { width: 18px; height: 18px; color: var(--gold); }
+
+  /* ── FORM ─────────────────────────────────── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(15,45,82,0.08);
+    background: var(--white);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 90px; }
+
+  /* Image Upload */
+  .image-upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--cream);
+  }
+
+  .image-upload-area:hover, .image-upload-area.drag-over {
+    border-color: var(--navy);
+    background: rgba(15,45,82,0.04);
+  }
+
+  .image-upload-area svg { width: 32px; height: 32px; color: var(--text-muted); margin-bottom: 8px; }
+  .image-upload-area p { font-size: 0.85rem; color: var(--text-muted); }
+  .image-upload-area strong { color: var(--navy); }
+  .image-upload-area input { display: none; }
+
+  .image-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .img-thumb {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .img-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+
+  .img-thumb .remove-img {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: rgba(220,38,38,0.85);
+    border: none;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-top: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(15,45,82,0.25); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--navy);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  /* ── ACTIVITY LOG ─────────────────────────── */
+  .activity-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .activity-item {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    background: var(--white);
+    transition: box-shadow 0.2s;
+  }
+
+  .activity-item:hover { box-shadow: 0 4px 16px rgba(15,45,82,0.08); }
+
+  .activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .activity-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .meta-pill svg { width: 11px; height: 11px; }
+
+  .activity-user {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--navy);
+    background: rgba(15,45,82,0.07);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .activity-desc {
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+
+  .activity-imgs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .activity-img-thumb {
+    width: 70px;
+    height: 70px;
+    border-radius: 7px;
+    object-fit: cover;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .activity-img-thumb:hover { transform: scale(1.05); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+  }
+
+  .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ── ADMIN ────────────────────────────────── */
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--navy);
+  }
+
+  .stat-card .stat-num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .filter-bar select, .filter-bar input {
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.83rem;
+    background: var(--white);
+    color: var(--text);
+    outline: none;
+    flex: 1;
+    min-width: 140px;
+    appearance: none;
+  }
+
+  .filter-bar select:focus, .filter-bar input:focus {
+    border-color: var(--navy);
+  }
+
+  .btn-excel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #1a6b3a, #16a34a);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-excel:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(22,163,74,0.35); }
+  .btn-excel svg { width: 16px; height: 16px; }
+
+  .admin-table-wrap { overflow-x: auto; }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+
+  .admin-table th {
+    background: var(--navy);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .admin-table th:first-child { border-radius: 8px 0 0 0; }
+  .admin-table th:last-child { border-radius: 0 8px 0 0; }
+
+  .admin-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  .admin-table tr:last-child td { border-bottom: none; }
+  .admin-table tr:nth-child(even) td { background: #f9f8f6; }
+  .admin-table tr:hover td { background: rgba(15,45,82,0.04); }
+
+  /* ── LIGHTBOX ─────────────────────────────── */
+  #lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #lightbox.open { display: flex; }
+
+  #lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: 8px;
+    box-shadow: 0 16px 64px rgba(0,0,0,0.5);
+  }
+
+  #lightbox-close {
+    position: absolute;
+    top: 20px; right: 24px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    border-radius: 50%;
+    width: 40px; height: 40px;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── UTILITY ──────────────────────────────── */
+  .hidden { display: none !important; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="emblem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h1>Sistem Rekod Aktiviti Harian</h1>
+      <p>Log Masuk Pengguna</p>
+    </div>
+    <hr class="divider">
+    <div id="error-msg" class="error-msg">⚠ Kata laluan tidak sah. Sila cuba lagi.</div>
+    <div class="form-group">
+      <label class="form-label" for="user-select">Pilih Pengguna</label>
+      <select class="form-select" id="user-select" onchange="onUserChange()">
+        <option value="">— Pilih Pengguna —</option>
+        <option value="Ketua Unit Zon AB">Ketua Unit Zon AB</option>
+        <option value="Ketua Unit Zon C">Ketua Unit Zon C</option>
+        <option value="Ketua Unit Zon EF">Ketua Unit Zon EF</option>
+        <option value="Ketua Unit Zon DG">Ketua Unit Zon DG</option>
+        <option value="Ketua Unit UKA">Ketua Unit UKA</option>
+        <option value="Ketua Unit UHM">Ketua Unit UHM</option>
+        <option value="Admin">Admin</option>
+      </select>
+    </div>
+    <div id="pw-field-wrap" class="pw-field-wrap hidden">
+      <label class="form-label">Kata Laluan Admin</label>
+      <div class="password-wrap">
+        <input class="form-input" id="pw-input" type="password" placeholder="Masukkan kata laluan" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="toggle-pw" onclick="togglePw()" type="button">
+          <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <p id="pw-note">Kata laluan diperlukan untuk akaun Admin sahaja.</p>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Log Masuk</button>
+  </div>
+</div>
+
+<!-- ══ APP ═════════════════════════════════════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="20" height="20">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h2>Rekod Aktiviti Harian <span id="topbar-sub">Portal Pengguna</span></h2>
+    </div>
+    <div class="topbar-right">
+      <div class="user-badge"><span class="dot"></span><span id="topbar-user">—</span></div>
+      <button class="btn-logout" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Tabs -->
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" id="tab-add" onclick="switchTab('add')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Tambah Aktiviti
+      </button>
+      <button class="tab-btn" id="tab-view" onclick="switchTab('view')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Aktiviti Saya
+      </button>
+      <button class="tab-btn hidden" id="tab-admin" onclick="switchTab('admin')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Panel Admin
+      </button>
+    </div>
+
+    <!-- ── TAB: TAMBAH ── -->
+    <div class="tab-panel active" id="panel-add">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Tambah Aktiviti Baharu
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tarikh</label>
+            <input type="date" id="act-date">
+          </div>
+          <div class="form-group">
+            <label>Masa</label>
+            <input type="time" id="act-time">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Lokasi</label>
+          <input type="text" id="act-location" placeholder="Contoh: Pejabat Zon AB, Bilik Mesyuarat...">
+        </div>
+        <div class="form-group">
+          <label>Keterangan Aktiviti</label>
+          <textarea id="act-desc" placeholder="Huraikan aktiviti yang dijalankan..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Gambar (Pilihan)</label>
+          <div class="image-upload-area" id="upload-area" onclick="document.getElementById('img-input').click()" ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragleave="onDragLeave(event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <p><strong>Klik untuk muat naik</strong> atau seret & lepas</p>
+            <p style="font-size:0.75rem;margin-top:4px;">JPG, PNG, GIF — Pelbagai gambar dibenarkan</p>
+            <input type="file" id="img-input" accept="image/*" multiple onchange="handleImages(this.files)">
+          </div>
+          <div class="image-previews" id="img-previews"></div>
+        </div>
+        <button class="btn-submit" onclick="submitActivity()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Simpan Aktiviti
+        </button>
+      </div>
+    </div>
+
+    <!-- ── TAB: VIEW ── -->
+    <div class="tab-panel" id="panel-view">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Rekod Aktiviti Saya
+        </div>
+        <div class="activity-list" id="my-activities"></div>
+      </div>
+    </div>
+
+    <!-- ── TAB: ADMIN ── -->
+    <div class="tab-panel" id="panel-admin">
+      <div class="admin-stats" id="admin-stats"></div>
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Semua Rekod Aktiviti
+        </div>
+        <div class="filter-bar">
+          <select id="filter-user" onchange="renderAdmin()">
+            <option value="">Semua Pengguna</option>
+            <option>Ketua Unit Zon AB</option>
+            <option>Ketua Unit Zon C</option>
+            <option>Ketua Unit Zon EF</option>
+            <option>Ketua Unit Zon DG</option>
+            <option>Ketua Unit UKA</option>
+            <option>Ketua Unit UHM</option>
+          </select>
+          <input type="date" id="filter-date-from" placeholder="Dari Tarikh" onchange="renderAdmin()">
+          <input type="date" id="filter-date-to" placeholder="Hingga Tarikh" onchange="renderAdmin()">
+          <button class="btn-excel" id="excel-btn" onclick="handleExcelClick()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <span id="excel-btn-label">Export Excel</span>
+          </button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pengguna</th>
+                <th>Tarikh</th>
+                <th>Masa</th>
+                <th>Lokasi</th>
+                <th>Keterangan</th>
+                <th>Gambar</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ STATE ═══════════════════════════════════════════
+const ADMIN_PW = '11305';
+let currentUser = null;
+let pendingImages = []; // [{name, dataUrl}]
+
+// Load from localStorage
+function loadActivities() {
+  try { return JSON.parse(localStorage.getItem('activities') || '[]'); }
+  catch { return []; }
+}
+function saveActivities(arr) {
+  localStorage.setItem('activities', JSON.stringify(arr));
+}
+
+// ══ LOGIN ════════════════════════════════════════════
+function onUserChange() {
+  const sel = document.getElementById('user-select').value;
+  const pwWrap = document.getElementById('pw-field-wrap');
+  const errMsg = document.getElementById('error-msg');
+  errMsg.style.display = 'none';
+  pwWrap.classList.toggle('hidden', sel !== 'Admin');
+  if (sel !== 'Admin') document.getElementById('pw-input').value = '';
+}
+
+function togglePw() {
+  const inp = document.getElementById('pw-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function doLogin() {
+  const sel = document.getElementById('user-select').value;
+  const pw = document.getElementById('pw-input').value;
+  const err = document.getElementById('error-msg');
+  err.style.display = 'none';
+  if (!sel) { err.textContent = '⚠ Sila pilih pengguna terlebih dahulu.'; err.style.display = 'block'; return; }
+  if (sel === 'Admin' && pw !== ADMIN_PW) { err.textContent = '⚠ Kata laluan tidak sah. Sila cuba lagi.'; err.style.display = 'block'; document.getElementById('pw-input').value = ''; return; }
+  currentUser = sel;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('topbar-user').textContent = currentUser;
+  document.getElementById('topbar-sub').textContent = currentUser === 'Admin' ? 'Panel Pentadbir' : 'Portal Pengguna';
+  // Setup UI per role
+  if (currentUser === 'Admin') {
+    document.getElementById('tab-admin').classList.remove('hidden');
+    document.getElementById('tab-add').classList.add('hidden');
+    document.getElementById('tab-view').classList.add('hidden');
+    switchTab('admin');
+  } else {
+    document.getElementById('tab-admin').classList.add('hidden');
+    document.getElementById('tab-add').classList.remove('hidden');
+    document.getElementById('tab-view').classList.remove('hidden');
+    switchTab('add');
+  }
+  // Pre-fill today's date & current time
+  const now = new Date();
+  document.getElementById('act-date').value = now.toISOString().slice(0,10);
+  document.getElementById('act-time').value = now.toTimeString().slice(0,5);
+  renderMyActivities();
+  if (currentUser === 'Admin') renderAdmin();
+}
+
+function doLogout() {
+  currentUser = null;
+  pendingImages = [];
+  document.getElementById('img-previews').innerHTML = '';
+  document.getElementById('act-desc').value = '';
+  document.getElementById('act-location').value = '';
+  document.getElementById('user-select').value = '';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-field-wrap').classList.add('hidden');
+  document.getElementById('error-msg').style.display = 'none';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ══ TABS ═════════════════════════════════════════════
+function switchTab(t) {
+  ['add','view','admin'].forEach(id => {
+    document.getElementById('panel-' + id)?.classList.toggle('active', id === t);
+    document.getElementById('tab-' + id)?.classList.toggle('active', id === t);
+  });
+  if (t === 'view') renderMyActivities();
+  if (t === 'admin') renderAdmin();
+}
+
+// ══ IMAGE UPLOAD ═════════════════════════════════════
+function handleImages(files) {
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingImages.push({ name: file.name, dataUrl: e.target.result });
+      renderPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPreviews() {
+  const wrap = document.getElementById('img-previews');
+  wrap.innerHTML = pendingImages.map((img, i) => `
+    <div class="img-thumb">
+      <img src="${img.dataUrl}" alt="${img.name}">
+      <button class="remove-img" onclick="removeImg(${i})" title="Padam">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeImg(i) {
+  pendingImages.splice(i, 1);
+  renderPreviews();
+}
+
+function onDragOver(e) { e.preventDefault(); document.getElementById('upload-area').classList.add('drag-over'); }
+function onDragLeave(e) { document.getElementById('upload-area').classList.remove('drag-over'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-area').classList.remove('drag-over');
+  handleImages(e.dataTransfer.files);
+}
+
+// ══ SUBMIT ACTIVITY ══════════════════════════════════
+function submitActivity() {
+  const date = document.getElementById('act-date').value;
+  const time = document.getElementById('act-time').value;
+  const loc = document.getElementById('act-location').value.trim();
+  const desc = document.getElementById('act-desc').value.trim();
+  if (!date || !time || !loc || !desc) {
+    showToast('Sila lengkapkan semua medan yang diperlukan.', 'error'); return;
+  }
+  const activities = loadActivities();
+  activities.push({
+    id: Date.now(),
+    user: currentUser,
+    date, time, location: loc,
+    description: desc,
+    images: [...pendingImages],
+    createdAt: new Date().toISOString()
+  });
+  saveActivities(activities);
+  // Reset
+  document.getElementById('act-desc').value = '';
+  document.getElementById('act-location').value = '';
+  document.getElementById('img-previews').innerHTML = '';
+  document.getElementById('img-input').value = '';
+  pendingImages = [];
+  // Reset time to now
+  const now = new Date();
+  document.getElementById('act-date').value = now.toISOString().slice(0,10);
+  document.getElementById('act-time').value = now.toTimeString().slice(0,5);
+  showToast('Aktiviti berjaya disimpan! ✓', 'success');
+}
+
+// ══ MY ACTIVITIES ════════════════════════════════════
+function renderMyActivities() {
+  const all = loadActivities();
+  const mine = all.filter(a => a.user === currentUser).sort((a,b) => b.id - a.id);
+  const wrap = document.getElementById('my-activities');
+  if (!mine.length) {
+    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Tiada rekod aktiviti lagi.<br>Mulakan dengan menambah aktiviti baharu!</p></div>`;
+    return;
+  }
+  wrap.innerHTML = mine.map(a => activityCard(a)).join('');
+}
+
+function activityCard(a) {
+  const imgs = (a.images || []).map((img, i) =>
+    `<img class="activity-img-thumb" src="${img.dataUrl}" alt="${img.name}" onclick="openLightbox('${img.dataUrl}')">`
+  ).join('');
+  return `
+    <div class="activity-item">
+      <div class="activity-header">
+        <div class="activity-meta">
+          <span class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ${formatDate(a.date)}
+          </span>
+          <span class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${a.time}
+          </span>
+          <span class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ${a.location}
+          </span>
+        </div>
+      </div>
+      <div class="activity-desc">${escHtml(a.description)}</div>
+      ${imgs ? `<div class="activity-imgs">${imgs}</div>` : ''}
+    </div>
+  `;
+}
+
+// ══ ADMIN ════════════════════════════════════════════
+function renderAdmin() {
+  const all = loadActivities();
+  const filterUser = document.getElementById('filter-user')?.value || '';
+  const filterFrom = document.getElementById('filter-date-from')?.value || '';
+  const filterTo = document.getElementById('filter-date-to')?.value || '';
+  let filtered = all.filter(a => {
+    if (filterUser && a.user !== filterUser) return false;
+    if (filterFrom && a.date < filterFrom) return false;
+    if (filterTo && a.date > filterTo) return false;
+    return true;
+  }).sort((a,b) => b.id - a.id);
+
+  // Stats
+  const users = ['Ketua Unit Zon AB','Ketua Unit Zon C','Ketua Unit Zon EF','Ketua Unit Zon DG','Ketua Unit UKA','Ketua Unit UHM'];
+  const statsWrap = document.getElementById('admin-stats');
+  statsWrap.innerHTML = `
+    <div class="stat-card"><div class="stat-num">${all.length}</div><div class="stat-label">Jumlah Rekod</div></div>
+    ${users.map(u => `<div class="stat-card"><div class="stat-num">${all.filter(a=>a.user===u).length}</div><div class="stat-label" style="font-size:0.65rem">${u.replace('Ketua Unit ','')}</div></div>`).join('')}
+  `;
+
+  const tbody = document.getElementById('admin-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:#6b7280">Tiada rekod ditemui.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((a, i) => {
+    const imgs = (a.images || []).length;
+    return `<tr>
+      <td style="color:#9ca3af;font-size:0.75rem">${i+1}</td>
+      <td><strong style="color:#0f2d52;font-size:0.8rem">${a.user}</strong></td>
+      <td>${formatDate(a.date)}</td>
+      <td>${a.time}</td>
+      <td>${escHtml(a.location)}</td>
+      <td style="max-width:220px;word-break:break-word">${escHtml(a.description)}</td>
+      <td style="text-align:center">
+        ${imgs ? `<span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:600">${imgs} gambar</span>` : '<span style="color:#9ca3af;font-size:0.75rem">—</span>'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══ EXCEL EXPORT WITH EMBEDDED IMAGES ════════════════
+async function exportExcel() {
+  const all = loadActivities();
+  const filterUser = document.getElementById('filter-user')?.value || '';
+  const filterFrom = document.getElementById('filter-date-from')?.value || '';
+  const filterTo = document.getElementById('filter-date-to')?.value || '';
+  let filtered = all.filter(a => {
+    if (filterUser && a.user !== filterUser) return false;
+    if (filterFrom && a.date < filterFrom) return false;
+    if (filterTo && a.date > filterTo) return false;
+    return true;
+  }).sort((a,b) => {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return a.time < b.time ? -1 : 1;
+  });
+
+  if (!filtered.length) { showToast('Tiada rekod untuk dieksport.', 'error'); return; }
+
+  showToast('Sedang menyediakan fail Excel...', 'info');
+
+  const zip = new JSZip();
+
+  // ── Helper: escape XML ──
+  const xe = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  // ── Helper: col letter ──
+  function colLetter(n) { // 0-indexed
+    let s=''; n++;
+    while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26);}
+    return s;
+  }
+
+  // ── Helper: dataUrl → Uint8Array + ext ──
+  function dataUrlToBytes(dataUrl) {
+    const [header, b64] = dataUrl.split(',');
+    const mime = header.match(/:(.*?);/)[1];
+    const ext = mime === 'image/png' ? 'png' : mime === 'image/gif' ? 'gif' : 'jpeg';
+    const raw = atob(b64);
+    const arr = new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i);
+    return { bytes: arr, ext, mime };
+  }
+
+  // ── Helper: get image natural dimensions via canvas ──
+  function getImgDims(dataUrl) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve({w: img.naturalWidth, h: img.naturalHeight});
+      img.onerror = () => resolve({w: 120, h: 90});
+      img.src = dataUrl;
+    });
+  }
+
+  // ── EMU conversion: 1 px ≈ 9525 EMU (at 96dpi) ──
+  const PX_EMU = 9525;
+  const MAX_W_PX = 160; // max image width in cells (px equivalent)
+  const MAX_H_PX = 120;
+
+  // ── Build one sheet with images ──
+  // Returns { sheetXml, drawingXml, relsXml, images: [{bytes,ext,mime,rId}] }
+  async function buildSheet(records, sheetIndex) {
+    // Columns: No | Pengguna | Tarikh | Masa | Lokasi | Keterangan | Gambar
+    const COL_COUNT = 7;
+    const HEADER_ROW = 1; // 1-indexed
+    const DATA_START = 2;
+    // Row height for image rows (in points, 1pt = 12700 EMU)
+    const IMG_ROW_H_PT = 90; // ~120px
+    const NORMAL_ROW_H_PT = 20;
+
+    // col widths in chars
+    const colWidths = [5, 22, 12, 8, 22, 40, 2]; // last col hidden/spacer for images
+
+    // ── Shared strings (we'll inline for simplicity) ──
+    // Build rows data
+    const rowsData = []; // [{cells:[str,...], hasImg, rowH}]
+    rowsData.push({ cells: ['No.','Pengguna','Tarikh','Masa','Lokasi','Keterangan Aktiviti','Gambar'], isHeader: true, rowH: NORMAL_ROW_H_PT });
+
+    for (const [i, a] of records.entries()) {
+      const imgCount = (a.images||[]).length;
+      rowsData.push({
+        cells: [String(i+1), a.user, formatDate(a.date), a.time, a.location, a.description, imgCount ? `${imgCount} gambar` : '—'],
+        hasImg: imgCount > 0,
+        rowH: imgCount > 0 ? IMG_ROW_H_PT : NORMAL_ROW_H_PT,
+        activityIndex: i,
+        images: a.images || []
+      });
+    }
+
+    // ── Collect images and assign rIds ──
+    const sheetImages = []; // {bytes,ext,mime,rId,row,col,wEmu,hEmu}
+    let rIdCounter = 1;
+
+    for (const row of rowsData) {
+      if (!row.hasImg) continue;
+      const dataRowIndex = rowsData.indexOf(row); // 0-based, but row 0 is header
+      for (const [imgIdx, img] of row.images.entries()) {
+        const dims = await getImgDims(img.dataUrl);
+        let w = dims.w, h = dims.h;
+        // scale to fit
+        const scaleW = MAX_W_PX / w;
+        const scaleH = MAX_H_PX / h;
+        const scale = Math.min(scaleW, scaleH, 1);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+        const { bytes, ext, mime } = dataUrlToBytes(img.dataUrl);
+        sheetImages.push({
+          bytes, ext, mime,
+          rId: `rId${rIdCounter++}`,
+          row: dataRowIndex, // 0-based sheet row (0=header)
+          col: 6 + imgIdx,   // start at col G, each image in next col
+          wEmu: w * PX_EMU,
+          hEmu: h * PX_EMU,
+          offXEmu: imgIdx * (MAX_W_PX + 6) * PX_EMU,
+          offYEmu: 4 * PX_EMU
+        });
+      }
+    }
+
+    // ── Sheet XML ──
+    let sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+<sheetViews><sheetView workbookViewId="0"><selection activeCell="A1" sqref="A1"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="15" customHeight="1"/>
+<cols>
+${colWidths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('\n')}
+</cols>
+<sheetData>`;
+
+    rowsData.forEach((row, rIdx) => {
+      const rNum = rIdx + 1;
+      const ht = row.rowH;
+      const customHt = ht !== NORMAL_ROW_H_PT ? ` ht="${ht}" customHeight="1"` : '';
+      sheetXml += `\n<row r="${rNum}"${customHt}>`;
+      row.cells.forEach((val, cIdx) => {
+        const cellAddr = `${colLetter(cIdx)}${rNum}`;
+        const isHeader = row.isHeader;
+        const sAttr = isHeader ? ` s="1"` : (cIdx === 0 ? ` s="2"` : ` s="3"`);
+        sheetXml += `<c r="${cellAddr}" t="inlineStr"${sAttr}><is><t>${xe(val)}</t></is></c>`;
+      });
+      sheetXml += `</row>`;
+    });
+
+    sheetXml += `\n</sheetData>`;
+
+    // Auto filter on header row
+    sheetXml += `<autoFilter ref="A1:G1"/>`;
+
+    if (sheetImages.length > 0) {
+      sheetXml += `<drawing r:id="rId${rIdCounter}"/>`;
+    }
+
+    sheetXml += `\n</worksheet>`;
+
+    // ── Drawing XML ──
+    let drawingXml = '';
+    let drawingRelsXml = '';
+
+    if (sheetImages.length > 0) {
+      drawingXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:xdr14="http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing">`;
+
+      drawingRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
+
+      sheetImages.forEach((si, idx) => {
+        const imgRId = `rId${idx+1}`;
+        // oneCellAnchor: image placed relative to top-left of cell
+        drawingXml += `
+<xdr:oneCellAnchor>
+  <xdr:from>
+    <xdr:col>${si.col}</xdr:col><xdr:colOff>${si.offXEmu}</xdr:colOff>
+    <xdr:row>${si.row}</xdr:row><xdr:rowOff>${si.offYEmu}</xdr:rowOff>
+  </xdr:from>
+  <xdr:ext cx="${si.wEmu}" cy="${si.hEmu}"/>
+  <xdr:pic>
+    <xdr:nvPicPr>
+      <xdr:cNvPr id="${idx+2}" name="Picture ${idx+1}"/>
+      <xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr>
+    </xdr:nvPicPr>
+    <xdr:blipFill>
+      <a:blip r:embed="${imgRId}"/>
+      <a:stretch><a:fillRect/></a:stretch>
+    </xdr:blipFill>
+    <xdr:spPr>
+      <a:xfrm><a:off x="0" y="0"/><a:ext cx="${si.wEmu}" cy="${si.hEmu}"/></a:xfrm>
+      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+    </xdr:spPr>
+  </xdr:pic>
+  <xdr:clientData/>
+</xdr:oneCellAnchor>`;
+
+        const imgType = si.ext === 'png' ? 'image/png' : si.ext === 'gif' ? 'image/gif' : 'image/jpeg';
+        drawingRelsXml += `\n<Relationship Id="${imgRId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/img_s${sheetIndex}_${idx}.${si.ext}"/>`;
+      });
+
+      drawingXml += `\n</xdr:wsDr>`;
+      drawingRelsXml += `\n</Relationships>`;
+    }
+
+    // ── Sheet rels (drawing + hyperlinks etc) ──
+    const sheetRelsXml = sheetImages.length > 0
+      ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId${rIdCounter}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${sheetIndex}.xml"/>
+</Relationships>`
+      : '';
+
+    return { sheetXml, drawingXml, drawingRelsXml, sheetRelsXml, sheetImages, sheetIndex };
+  }
+
+  // ── Styles XML ──
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3">
+  <font><sz val="10"/><name val="Arial"/></font>
+  <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>
+  <font><sz val="10"/><color rgb="FF6B7280"/><name val="Arial"/></font>
+</fonts>
+<fills count="3">
+  <fill><patternFill patternType="none"/></fill>
+  <fill><patternFill patternType="gray125"/></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FF0F2D52"/></patternFill></fill>
+</fills>
+<borders count="2">
+  <border><left/><right/><top/><bottom/><diagonal/></border>
+  <border><left style="thin"><color rgb="FFE0D9D0"/></left><right style="thin"><color rgb="FFE0D9D0"/></right><top style="thin"><color rgb="FFE0D9D0"/></top><bottom style="thin"><color rgb="FFE0D9D0"/></bottom><diagonal/></border>
+</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="4">
+  <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"><alignment vertical="top" wrapText="1"/></xf>
+  <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+  <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="center" vertical="top"/></xf>
+  <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"><alignment vertical="top" wrapText="1"/></xf>
+</cellXfs>
+</styleSheet>`;
+
+  // ── Workbook content types ──
+  // We'll build sheets: "Semua Aktiviti" + per-user sheets
+  const users = ['Ketua Unit Zon AB','Ketua Unit Zon C','Ketua Unit Zon EF','Ketua Unit Zon DG','Ketua Unit UKA','Ketua Unit UHM'];
+
+  // Group records
+  const allSheets = [
+    { name: 'Semua Aktiviti', records: filtered },
+    ...users.map(u => ({
+      name: u.replace('Ketua Unit ','').replace(/[:\\/?*\[\]]/g,'').slice(0,31),
+      records: filtered.filter(a => a.user === u)
+    })).filter(s => s.records.length > 0)
+  ];
+
+  // Build all sheets
+  const builtSheets = [];
+  for (const [idx, sh] of allSheets.entries()) {
+    const built = await buildSheet(sh.records, idx + 1);
+    builtSheets.push({ ...sh, ...built });
+  }
+
+  // ── Summary sheet ──
+  const sumRows = [
+    ['Pengguna','Jumlah Rekod','Rekod Pertama','Rekod Terkini']
+  ];
+  users.forEach(u => {
+    const uRecs = all.filter(a=>a.user===u).sort((a,b)=>a.date<b.date?-1:1);
+    sumRows.push([u, uRecs.length, uRecs.length?formatDate(uRecs[0].date):'—', uRecs.length?formatDate(uRecs[uRecs.length-1].date):'—']);
+  });
+  let summarySheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetData>`;
+  sumRows.forEach((row, rIdx) => {
+    summarySheetXml += `<row r="${rIdx+1}">`;
+    row.forEach((val,cIdx)=>{
+      const s = rIdx===0?` s="1"`:` s="3"`;
+      summarySheetXml += `<c r="${colLetter(cIdx)}${rIdx+1}" t="inlineStr"${s}><is><t>${xe(val)}</t></is></c>`;
+    });
+    summarySheetXml += `</row>`;
+  });
+  summarySheetXml += `</sheetData></worksheet>`;
+
+  // ── Assemble ZIP ──
+  const totalSheets = builtSheets.length + 1; // +1 for summary
+
+  // [Content_Types].xml
+  let contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
+<Default Extension="jpeg" ContentType="image/jpeg"/>
+<Default Extension="jpg" ContentType="image/jpeg"/>
+<Default Extension="gif" ContentType="image/gif"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+
+  for (let i = 0; i < totalSheets; i++) {
+    if (i > 0) contentTypes += `\n<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+    const bs = builtSheets[i];
+    if (bs && bs.drawingXml) {
+      contentTypes += `\n<Override PartName="/xl/drawings/drawing${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
+    }
+  }
+  // summary sheet
+  contentTypes += `\n<Override PartName="/xl/worksheets/sheet${totalSheets+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+  contentTypes += `\n</Types>`;
+
+  // _rels/.rels
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  // xl/workbook.xml
+  const allSheetEntries = [...builtSheets, { name: 'Ringkasan Pengguna' }];
+  let workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="14400" windowHeight="8000"/></bookViews>
+<sheets>`;
+  allSheetEntries.forEach((s,i) => {
+    workbookXml += `<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`;
+  });
+  workbookXml += `</sheets></workbook>`;
+
+  // xl/_rels/workbook.xml.rels
+  let wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
+  allSheetEntries.forEach((s,i) => {
+    wbRels += `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`;
+  });
+  wbRels += `<Relationship Id="rId${allSheetEntries.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`;
+  wbRels += `\n</Relationships>`;
+
+  // Add to zip
+  zip.file('[Content_Types].xml', contentTypes);
+  zip.file('_rels/.rels', rootRels);
+  zip.file('xl/workbook.xml', workbookXml);
+  zip.file('xl/_rels/workbook.xml.rels', wbRels);
+  zip.file('xl/styles.xml', stylesXml);
+
+  // Add each built sheet
+  for (const [i, bs] of builtSheets.entries()) {
+    const shNum = i + 1;
+    zip.file(`xl/worksheets/sheet${shNum}.xml`, bs.sheetXml);
+    if (bs.sheetRelsXml) {
+      zip.file(`xl/worksheets/_rels/sheet${shNum}.xml.rels`, bs.sheetRelsXml);
+    }
+    if (bs.drawingXml) {
+      zip.file(`xl/drawings/drawing${shNum}.xml`, bs.drawingXml);
+      zip.file(`xl/drawings/_rels/drawing${shNum}.xml.rels`, bs.drawingRelsXml);
+    }
+    // Add image files
+    for (const [imgIdx, si] of bs.sheetImages.entries()) {
+      zip.file(`xl/media/img_s${shNum}_${imgIdx}.${si.ext}`, si.bytes);
+    }
+  }
+  // Summary sheet
+  zip.file(`xl/worksheets/sheet${builtSheets.length+1}.xml`, summarySheetXml);
+
+  // Generate and download
+  const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const stamp = new Date().toISOString().slice(0,10);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Aktiviti_Harian_${stamp}.xlsx`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  showToast('Fail Excel dengan gambar berjaya dimuat turun! ✓', 'success');
+}
+
+// ══ LIGHTBOX ═════════════════════════════════════════
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox-img').src = '';
+}
+
+// ══ TOAST ════════════════════════════════════════════
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+
+
+// ══ UTILS ════════════════════════════════════════════
+async function handleExcelClick() {
+  const btn = document.getElementById('excel-btn');
+  const label = document.getElementById('excel-btn-label');
+  btn.disabled = true;
+  label.textContent = 'Menyediakan...';
+  try {
+    await exportExcel();
+  } catch(e) {
+    console.error(e);
+    showToast('Ralat semasa eksport. Sila cuba lagi.', 'error');
+  } finally {
+    btn.disabled = false;
+    label.textContent = 'Export Excel';
+  }
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  const months = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+function escHtml(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
